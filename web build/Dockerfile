@@ -9,8 +9,12 @@ RUN apt-get update && apt-get install -y \
     novnc \
     websockify \
     openbox \
+    x11-utils \
     libgl1-mesa-glx \
     libdbus-1-3 \
+    libfontconfig1 \
+    libx11-xcb1 \
+    libxrender1 \
     libxkbcommon-x11-0 \
     libxcb-cursor0 \
     libxcb-icccm4 \
@@ -18,6 +22,10 @@ RUN apt-get update && apt-get install -y \
     libxcb-keysyms1 \
     libxcb-randr0 \
     libxcb-render-util0 \
+    libxcb-shape0 \
+    libxcb-shm0 \
+    libxcb-sync1 \
+    libxcb-util1 \
     libxcb-xinerama0 \
     libxcb-xfixes0 \
     && rm -rf /var/lib/apt/lists/*
