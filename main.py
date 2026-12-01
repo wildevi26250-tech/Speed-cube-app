@@ -200,7 +200,6 @@ class CubeNetWidget(QWidget):
 class SpeedCubingApp(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowFlags(Qt.FramelessWindowHint)
         self._drag_pos = None
         self._was_dragged = False
         self.setWindowIcon(QIcon(resource_path("icon.ico")))
