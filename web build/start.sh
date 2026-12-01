@@ -3,7 +3,7 @@ set -e
 
 rm -rf /tmp/.X*-lock /tmp/.X11-unix
 
-Xvnc :0 -geometry 1280x720 -depth 24 -SecurityTypes None -AlwaysShared -AcceptSetDesktopSize=1 -rfbport 5900 &
+Xvnc :0 -geometry 1280x720 -depth 24 -SecurityTypes None -AlwaysShared -AcceptSetDesktopSize=1 -BlacklistTimeout=0 -rfbport 5900 &
 export DISPLAY=:0
 
 for i in $(seq 1 20); do
@@ -15,7 +15,6 @@ done
 
 openbox &
 
-websockify --web=/usr/share/novnc/ ${PORT:-8080} localhost:5900 &
+websockify --web=/usr/share/novnc/ 0.0.0.0:${PORT:-8080} 127.0.0.1:5900 &
 
-export QT_DEBUG_PLUGINS=1
 python3 /app/main.py
