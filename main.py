@@ -212,12 +212,13 @@ class SpeedCubingApp(QWidget):
         self.av_of_5 = QLabel("Ao5:", self)
         self.history_list = QListWidget(self)
         self.cube_net = CubeNetWidget(self)
+        self.pb_label = QLabel("PB : None", self)
 
         self.elapsed_timer = QElapsedTimer()
         self.timer = QTimer(self)
         self.t_has_stop = False
         self.solves = []
-
+    
         self.initUI()
         self.generate_new_scramble()
 
@@ -236,6 +237,9 @@ class SpeedCubingApp(QWidget):
         self.av_of_5.setStyleSheet("font-size: 24px; font-weight: bold; color: #cdd6f4; margin-bottom: 10px;")
         vbox_left.addWidget(self.av_of_5)
 
+        vbox_left.addWidget(self.pb_label)
+        self.pb_label.setAlignment(Qt.AlignCenter)
+
         vbox_left.addWidget(self.start_button)
 
         self.scramble_label.setAlignment(Qt.AlignCenter)
@@ -244,6 +248,7 @@ class SpeedCubingApp(QWidget):
         vbox_left.addWidget(self.scramble_label)
 
         vbox_left.addWidget(self.new_scramble_button)
+        self.pb_label.setStyleSheet("font-size: 18px; font-weight: bold; padding: 10px; color: #cdd6f4;")
 
         vbox_right = QVBoxLayout()
         sidebar_title = QLabel("Times List", self)
@@ -263,6 +268,8 @@ class SpeedCubingApp(QWidget):
         self.start_button.setFocusPolicy(Qt.NoFocus)
         self.new_scramble_button.setFocusPolicy(Qt.NoFocus)
         self.history_list.setFocusPolicy(Qt.NoFocus)
+        self.pb = None
+
 
     def keyPressEvent(self, event):
         if event.key() == Qt.Key_Space:
@@ -276,13 +283,9 @@ class SpeedCubingApp(QWidget):
         if self.timer.isActive():
             self.stop()
             self.t_has_stop = True
-        elif not self.t_has_stop:
+        else :
             self.start()
             self.t_has_stop = False
-        else:
-            self.reset()
-            self.t_has_stop = False
-            self.generate_new_scramble()
 
     def start(self):
         if not self.timer.isActive():
@@ -317,6 +320,15 @@ class SpeedCubingApp(QWidget):
             last_5 = sorted(self.solves[-5:])
             ao5 = sum(last_5[1:4]) / 3.0
             self.av_of_5.setText(f"Ao5: {ao5:.3f}s")
+        print(self.pb)
+        if self.solves:
+            self.pb = min(self.solves)
+            self.pb_label.setText(f"PB: {self.pb}s")
+                    
+        else:
+            self.pb = None
+        
+
 
 
 if __name__ == "__main__":
