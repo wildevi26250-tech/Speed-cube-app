@@ -5,8 +5,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y \
     python3 \
     python3-pip \
-    xvfb \
-    x11vnc \
+    tigervnc-standalone-server \
     novnc \
     websockify \
     openbox \
@@ -29,10 +28,10 @@ RUN pip3 install --no-cache-dir -r requirements.txt
 COPY main.py .
 COPY icon.ico .
 COPY start.sh .
+COPY index.html /usr/share/novnc/index.html
 
 RUN sed -i 's/\r$//' start.sh && chmod +x start.sh
 
 EXPOSE 8080
 
 CMD ["bash", "./start.sh"]
-

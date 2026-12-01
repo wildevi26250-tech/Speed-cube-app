@@ -1,13 +1,11 @@
 #!/bin/bash
 set -e
 
-Xvfb :0 -screen 0 1280x720x24 &
+Xvnc :0 -geometry 1280x720 -depth 24 -SecurityTypes None -AlwaysShared -AcceptSetDesktopSize=1 -rfbport 5900 &
 export DISPLAY=:0
 sleep 1
 
 openbox &
-
-x11vnc -display :0 -forever -nopw -shared -rfbport 5900 &
 
 websockify --web=/usr/share/novnc/ ${PORT:-8080} localhost:5900 &
 
