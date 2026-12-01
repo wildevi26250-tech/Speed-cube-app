@@ -10,7 +10,9 @@ RUN apt-get update && apt-get install -y \
     websockify \
     openbox \
     libgl1-mesa-glx \
+    libdbus-1-3 \
     libxkbcommon-x11-0 \
+    libxcb-cursor0 \
     libxcb-icccm4 \
     libxcb-image0 \
     libxcb-keysyms1 \
