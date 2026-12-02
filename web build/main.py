@@ -373,5 +373,5 @@ if __name__ == "__main__":
     
 
     window = SpeedCubingApp()
-    window.showFullScreen()
+    window.showNormal()
     sys.exit(app.exec_())
