@@ -360,4 +360,3 @@ if __name__ == "__main__":
     window = SpeedCubingApp()
     window.showMaximized()
     sys.exit(app.exec_())
-# plz plz plz plz plz plz plz plz plz plz plz plz plz
