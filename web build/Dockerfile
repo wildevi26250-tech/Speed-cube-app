@@ -1,16 +1,20 @@
-FROM ubuntu:22.04
+FROM python:3.11-slim-bookworm
 
-ENV DEBIAN_FRONTEND=noninteractive
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONMALLOC=malloc \
+    MALLOC_ARENA_MAX=2 \
+    QT_X11_NO_MITSHM=1 \
+    QT_XCB_GL_INTEGRATION=none
 
-RUN apt-get update && apt-get install -y \
-    python3 \
-    python3-pip \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     tigervnc-standalone-server \
     novnc \
     websockify \
-    openbox \
     x11-utils \
-    libgl1-mesa-glx \
+    libgl1 \
+    libglib2.0-0 \
     libdbus-1-3 \
     libfontconfig1 \
     libx11-xcb1 \
@@ -33,15 +37,12 @@ RUN apt-get update && apt-get install -y \
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip3 install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
-COPY main.py .
-COPY icon.ico .
-COPY start.sh .
+COPY main.py icon.ico start.sh ./
 COPY index.html /usr/share/novnc/index.html
 
 RUN sed -i 's/\r$//' start.sh && chmod +x start.sh
 
 EXPOSE 8080
-
 CMD ["bash", "./start.sh"]

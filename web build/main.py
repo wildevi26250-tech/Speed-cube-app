@@ -22,23 +22,21 @@ def resource_path(relative_path):
 
 class Cube:
     def __init__(self):
-        self.cube = [['w', 'w', 'w', 'w', 'w', 'w', 'w', 'w'], 
-                     ['o', 'o', 'o', 'o', 'o', 'o', 'o', 'o'], 
-                     ['g', 'g', 'g', 'g', 'g', 'g', 'g', 'g'], 
-                     ['r', 'r', 'r', 'r', 'r', 'r', 'r', 'r'], 
-                     ['b', 'b', 'b', 'b', 'b', 'b', 'b', 'b'], 
-                     ['y', 'y', 'y', 'y', 'y', 'y', 'y', 'y']]
+        self.cube = [['w'] * 8, ['o'] * 8, ['g'] * 8, ['r'] * 8, ['b'] * 8, ['y'] * 8]
 
     def faceMove(self, x):
-        self.cube[x][0], self.cube[x][6], self.cube[x][4], self.cube[x][2] = self.cube[x][6], self.cube[x][4], self.cube[x][2], self.cube[x][0]
-        self.cube[x][1], self.cube[x][7], self.cube[x][5], self.cube[x][3] = self.cube[x][7], self.cube[x][5], self.cube[x][3], self.cube[x][1]
+        c = self.cube[x]
+        c[0], c[6], c[4], c[2] = c[6], c[4], c[2], c[0]
+        c[1], c[7], c[5], c[3] = c[7], c[5], c[3], c[1]
 
     def faceMovePrime(self, x):
-        self.cube[x][0], self.cube[x][2], self.cube[x][4], self.cube[x][6] = self.cube[x][2], self.cube[x][4], self.cube[x][6], self.cube[x][0]
-        self.cube[x][1], self.cube[x][3], self.cube[x][5], self.cube[x][7] = self.cube[x][3], self.cube[x][5], self.cube[x][7], self.cube[x][1]
+        c = self.cube[x]
+        c[0], c[2], c[4], c[6] = c[2], c[4], c[6], c[0]
+        c[1], c[3], c[5], c[7] = c[3], c[5], c[7], c[1]
 
     def swap(self, x1, x2, x3, x4, y1, y2, y3, y4):
-        self.cube[x1][y1], self.cube[x2][y2], self.cube[x3][y3], self.cube[x4][y4] = self.cube[x2][y2], self.cube[x3][y3], self.cube[x4][y4], self.cube[x1][y1]
+        c = self.cube
+        c[x1][y1], c[x2][y2], c[x3][y3], c[x4][y4] = c[x2][y2], c[x3][y3], c[x4][y4], c[x1][y1]
 
 
 def move(cube, m, x):
@@ -122,11 +120,11 @@ def move(cube, m, x):
         move(cube, 'B', x)
 
 
-def scramble(scr, length):
+def scramble(scr):
     cube = Cube()
     moves = ['U', 'L', 'F', 'R', 'B', 'D']
     for x in scr:
-        move(cube, str(x[0]) + str(x[1]), moves.index(x[0]))
+        move(cube, x[0] + x[1], moves.index(x[0]))
     return cube
 
 
@@ -134,9 +132,9 @@ def gen_scramble():
     moves = ["U", "D", "F", "B", "R", "L"]
     dir_options = ["", "'", "2"]
     slen = random.randint(25, 28)
-    s = valid([[random.choice(moves), random.choice(dir_options)] for x in range(slen)])
-    cube = scramble(s, slen)
-    return ''.join(str(s[x][0]) + str(s[x][1]) + ' ' for x in range(len(s))) + "[" + str(slen) + "]", cube
+    s = valid([[random.choice(moves), random.choice(dir_options)] for _ in range(slen)])
+    cube = scramble(s)
+    return ' '.join(x[0] + x[1] for x in s) + f" [{slen}]", cube
 
 
 def valid(ar):
@@ -155,6 +153,9 @@ class CubeNetWidget(QWidget):
         super().__init__(parent)
         self.cube = Cube()
         self.setMinimumSize(240, 180)
+        self.setAttribute(Qt.WA_OpaquePaintEvent)
+        self.bg_color = QColor("#181825")
+        self.border_color = QColor("#11111b")
         self.colors = {
             'w': QColor("#ffffff"),
             'o': QColor("#ff8800"),
@@ -173,7 +174,8 @@ class CubeNetWidget(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        painter.setRenderHint(QPainter.Antialiasing)
+        painter.fillRect(self.rect(), self.bg_color)
+        painter.setPen(self.border_color)
 
         size = 16
         gap = 2
@@ -187,56 +189,57 @@ class CubeNetWidget(QWidget):
             fy = offset_y + gy * face_size
 
             painter.setBrush(self.colors[self.centers[f_idx]])
-            painter.setPen(QColor("#11111b"))
-            painter.drawRoundedRect(fx + (size + gap), fy + (size + gap), size, size, 3, 3)
+            painter.drawRect(fx + (size + gap), fy + (size + gap), size, size)
 
             for s_idx, (sx, sy) in enumerate(self.ring_map):
                 color_key = self.cube.cube[f_idx][s_idx]
                 painter.setBrush(self.colors[color_key])
-                painter.drawRoundedRect(fx + sx * (size + gap), fy + sy * (size + gap), size, size, 3, 3)
+                painter.drawRect(fx + sx * (size + gap), fy + sy * (size + gap), size, size)
 
 
 class SpeedCubingApp(QWidget):
     def __init__(self):
         super().__init__()
-        self._drag_pos = None
-        self._was_dragged = False
         self.setWindowIcon(QIcon(resource_path("icon.ico")))
 
-        self.time_label = QLabel("00:00.000", self)
+        self.time_label = QLabel("0.000", self)
         self.start_button = QPushButton("Start/Stop", self)
         self.scramble_label = QLabel("", self)
         self.new_scramble_button = QPushButton("New Scramble", self)
-        self.av_of_5 = QLabel("Ao5:", self)
+        self.av_of_5 = QLabel("Ao5: --", self)
         self.history_list = QListWidget(self)
         self.cube_net = CubeNetWidget(self)
-        self.pb_label = QLabel("PB : None", self)
+        self.pb_label = QLabel("PB: None", self)
 
         self.elapsed_timer = QElapsedTimer()
         self.timer = QTimer(self)
-        self.t_has_stop = False
         self.solves = []
-    
+        self.pb = None
+
         self.initUI()
         self.generate_new_scramble()
 
     def initUI(self):
         self.setWindowTitle("SPEED CUBE")
-        self.setGeometry(100, 100, 800, 480)
+        self.setWindowFlags(Qt.FramelessWindowHint)
 
         main_layout = QHBoxLayout()
         vbox_left = QVBoxLayout()
 
         self.time_label.setAlignment(Qt.AlignCenter)
-        self.time_label.setStyleSheet("font-size: 60px; font-weight: bold; color: #89b4fa;")
+        self.time_label.setFixedHeight(90)
+        self.time_label.setStyleSheet(
+            "font-family: 'DejaVu Sans Mono', monospace; font-size: 60px; font-weight: bold; color: #89b4fa;"
+        )
         vbox_left.addWidget(self.time_label)
 
         self.av_of_5.setAlignment(Qt.AlignCenter)
         self.av_of_5.setStyleSheet("font-size: 24px; font-weight: bold; color: #cdd6f4; margin-bottom: 10px;")
         vbox_left.addWidget(self.av_of_5)
 
-        vbox_left.addWidget(self.pb_label)
         self.pb_label.setAlignment(Qt.AlignCenter)
+        self.pb_label.setStyleSheet("font-size: 18px; font-weight: bold; padding: 10px; color: #cdd6f4;")
+        vbox_left.addWidget(self.pb_label)
 
         vbox_left.addWidget(self.start_button)
 
@@ -246,7 +249,6 @@ class SpeedCubingApp(QWidget):
         vbox_left.addWidget(self.scramble_label)
 
         vbox_left.addWidget(self.new_scramble_button)
-        self.pb_label.setStyleSheet("font-size: 18px; font-weight: bold; padding: 10px; color: #cdd6f4;")
 
         vbox_right = QVBoxLayout()
         sidebar_title = QLabel("Times List", self)
@@ -266,11 +268,9 @@ class SpeedCubingApp(QWidget):
         self.start_button.setFocusPolicy(Qt.NoFocus)
         self.new_scramble_button.setFocusPolicy(Qt.NoFocus)
         self.history_list.setFocusPolicy(Qt.NoFocus)
-        self.pb = None
-
 
     def keyPressEvent(self, event):
-        if event.key() == Qt.Key_Space:
+        if event.key() == Qt.Key_Space and not event.isAutoRepeat():
             self.toggle_timer()
 
     def mousePressEvent(self, event):
@@ -280,15 +280,13 @@ class SpeedCubingApp(QWidget):
     def toggle_timer(self):
         if self.timer.isActive():
             self.stop()
-            self.t_has_stop = True
-        else :
+        else:
             self.start()
-            self.t_has_stop = False
 
     def start(self):
         if not self.timer.isActive():
             self.elapsed_timer.start()
-            self.timer.start(12)
+            self.timer.start(75)
 
     def stop(self):
         if self.timer.isActive():
@@ -297,16 +295,18 @@ class SpeedCubingApp(QWidget):
             self.solves.append(current_solve_time)
             formatted_time = f"{current_solve_time:.3f}"
             self.time_label.setText(formatted_time)
+
+            if self.history_list.count() >= 100:
+                self.history_list.takeItem(0)
             self.history_list.addItem(f"{len(self.solves)}. {formatted_time}s")
             self.history_list.scrollToBottom()
-            self.update_ao5()
 
-    def reset(self):
-        self.time_label.setText("0.000")
+            self.update_ao5()
+            self.generate_new_scramble()
 
     def update_display(self):
         elapsed = self.elapsed_timer.elapsed() / 1000.0
-        self.time_label.setText(f"{elapsed:.3f}")
+        self.time_label.setText(f"{elapsed:.1f}00")
 
     def generate_new_scramble(self):
         scr_text, cube = gen_scramble()
@@ -318,41 +318,28 @@ class SpeedCubingApp(QWidget):
             last_5 = sorted(self.solves[-5:])
             ao5 = sum(last_5[1:4]) / 3.0
             self.av_of_5.setText(f"Ao5: {ao5:.3f}s")
-        print(self.pb)
         if self.solves:
             self.pb = min(self.solves)
-            self.pb_label.setText(f"PB: {self.pb}s")
-                    
-        else:
-            self.pb = None
-        
-
+            self.pb_label.setText(f"PB: {self.pb:.3f}s")
 
 
 if __name__ == "__main__":
-    QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
-    QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
-
     app = QApplication(sys.argv)
     app.setWindowIcon(QIcon(resource_path("icon.ico")))
+
     qss = """
     QWidget {
         background-color: #181825;
         color: #cdd6f4;
-        font-family: "Segoe UI", "Helvetica Neue", "Roboto", sans-serif;
+        font-family: "DejaVu Sans", sans-serif;
     }
     QPushButton {
         background-color: #313244;
         color: #cdd6f4;
         border: 1px solid #45475a;
-        border-radius: 8px;
         padding: 10px 18px;
         font-size: 14px;
         font-weight: bold;
-    }
-    QPushButton:hover {
-        background-color: #45475a;
-        border-color: #89b4fa;
     }
     QPushButton:pressed {
         background-color: #585b70;
@@ -360,7 +347,6 @@ if __name__ == "__main__":
     QListWidget {
         background-color: #1e1e2e;
         border: 1px solid #313244;
-        border-radius: 8px;
         padding: 6px;
         font-size: 14px;
     }
@@ -370,8 +356,8 @@ if __name__ == "__main__":
     }
     """
     app.setStyleSheet(qss)
-    
 
     window = SpeedCubingApp()
-    window.showFullScreen()
+    window.showMaximized()
     sys.exit(app.exec_())
+# plz plz plz plz plz plz plz plz plz plz plz plz plz
